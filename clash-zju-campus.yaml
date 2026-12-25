@@ -84,6 +84,30 @@ rules:
   - DOMAIN-SUFFIX,github.com,PROXY
   - DOMAIN-SUFFIX,githubusercontent.com,PROXY
 
+  # --- Claude / Anthropic ---
+  - DOMAIN-SUFFIX,claude.com,PROXY
+  - DOMAIN-SUFFIX,clau.de,PROXY
+  - DOMAIN-SUFFIX,claudemcpclient.com,PROXY
+  - DOMAIN-SUFFIX,claudemcpcontent.com,PROXY
+  - DOMAIN,servd-anthropic-website.b-cdn.net,PROXY
+  - DOMAIN,anthropic.com.cdn.cloudflare.net,PROXY
+  - DOMAIN,anthropic.auth0.com,PROXY
+  - DOMAIN,anthropic-com.ghost.io,PROXY
+  - DOMAIN-SUFFIX,sentry.io,PROXY
+  - DOMAIN-SUFFIX,statsigapi.net,PROXY
+  - DOMAIN,browser-intake-us5-datadoghq.com,PROXY
+  - DOMAIN-KEYWORD,datadog,PROXY
+  - DOMAIN-KEYWORD,sentry,PROXY
+  - DOMAIN-KEYWORD,sift,PROXY
+  # 可选：客服/统计第三方
+  - DOMAIN-SUFFIX,intercom.io,PROXY
+  - DOMAIN-SUFFIX,intercomcdn.com,PROXY
+  - DOMAIN,cdn.usefathom.com,PROXY
+  # Anthropic 分类 + IP 段 + NTP 兜底
+  - GEOSITE,anthropic,PROXY
+  - GEOSITE,category-ntp,PROXY
+  - IP-CIDR,160.79.104.0/21,PROXY,no-resolve
+
   # --- 国内直连，其余默认代理 ---
   - GEOSITE,cn,DIRECT
   - GEOSITE,geolocation-!cn,PROXY
