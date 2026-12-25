@@ -1,0 +1,30 @@
+# ZJU-Connect 配置模板（配合 clash-zju-campus.yaml 使用）
+# 复制为 config.toml 后修改；密码建议用环境变量 ZJU_CONNECT_PASSWORD，不要写进文件。
+
+protocol = "atrust"              # 浙大 RVPN 已切换为 aTrust 协议
+server_address = "rvpn.zju.edu.cn"
+server_port = 443
+username = "<YOUR_STUDENT_ID>"
+
+# 与 clash-zju-campus.yaml 里的 ZJU-Connect (127.0.0.1:1080) 对应
+socks_bind = "127.0.0.1:1080"
+http_bind = ""                   # 关闭 1081 HTTP 代理
+
+# 关键：不要与 FlClash 的 TUN 模式冲突
+tun_mode = false
+add_route = false
+dns_hijack = false
+fake_ip = false
+
+remote_dns_server = "auto"
+secondary_dns_server = "auto"
+disable_keep_alive = false
+disable_multi_line = false
+
+# 可选：TOTP 密钥（账号启用 TOTP 时填写）
+totp_secret = ""
+
+# aTrust 相关
+auth_type = "auth/psw"
+login_domain = "Radius"
+client_data_file = "client_data.json"

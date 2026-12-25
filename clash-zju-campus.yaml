@@ -1,0 +1,125 @@
+# FlClash / Mihomo 分流模板：浙大校园网 + 自建 VLESS-Reality 节点
+#
+# 使用前请替换以下占位符（详见 README.md）：
+#   <SERVER_IP>            你的代理节点公网 IP
+#   <VLESS_UUID>           VLESS 用户 UUID
+#   <REALITY_PUBLIC_KEY>   Reality 公钥
+#   <REALITY_SHORT_ID>     Reality shortId
+#
+# 设计目标：代理常驻；国内网站与校内直连；国外（Google/Gemini/OpenAI/Claude/GitHub 等）默认代理。
+
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+
+proxies:
+  - name: "US-VPS"
+    type: vless
+    server: "<SERVER_IP>"
+    port: 443
+    uuid: "<VLESS_UUID>"
+    network: tcp
+    udp: true
+    tls: true
+    flow: xtls-rprx-vision
+    servername: www.cloudflare.com
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: "<REALITY_PUBLIC_KEY>"
+      short-id: "<REALITY_SHORT_ID>"
+  # 校外时启动 ZJUConnect，用它开的本地 SOCKS5（端口需与 ZJUConnect 设置一致）
+  - name: "ZJU-Connect"
+    type: socks5
+    server: 127.0.0.1
+    port: 1080
+    udp: false
+
+proxy-groups:
+  - name: "PROXY"
+    type: select
+    proxies: ["US-VPS", DIRECT]
+  # 校内选 DIRECT，校外选 ZJU-Connect（在 FlClash 里手动切换）
+  - name: "ZJU"
+    type: select
+    proxies: ["DIRECT", "ZJU-Connect"]
+
+rules:
+  # --- 本机 / 局域网 / 校园内网：直连 ---
+  - DOMAIN-SUFFIX,local,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  # ZJUConnect 自己的隧道入口和登录认证必须直连，避免绕回 ZJU 组形成环路
+  - DOMAIN,rvpn.zju.edu.cn,DIRECT
+  - DOMAIN-SUFFIX,zjuam.zju.edu.cn,DIRECT
+  - DOMAIN-SUFFIX,zju.edu.cn,ZJU
+  - DOMAIN-SUFFIX,cc98.org,DIRECT
+  - DOMAIN-SUFFIX,zjusec.com,DIRECT
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+
+  # --- 明确走代理的国外站（放在国内规则之前） ---
+  - GEOSITE,google,PROXY
+  - GEOSITE,youtube,PROXY
+  - DOMAIN-SUFFIX,google.com,PROXY
+  - DOMAIN-SUFFIX,googleapis.com,PROXY
+  - DOMAIN-SUFFIX,gstatic.com,PROXY
+  - DOMAIN-SUFFIX,googleusercontent.com,PROXY
+  - DOMAIN-SUFFIX,googlevideo.com,PROXY
+  - DOMAIN-SUFFIX,openai.com,PROXY
+  - DOMAIN-SUFFIX,chatgpt.com,PROXY
+  - DOMAIN-SUFFIX,oaistatic.com,PROXY
+  - DOMAIN-SUFFIX,oaiusercontent.com,PROXY
+  - DOMAIN-SUFFIX,anthropic.com,PROXY
+  - DOMAIN-SUFFIX,claude.ai,PROXY
+  - DOMAIN-SUFFIX,claudeusercontent.com,PROXY
+  - DOMAIN-SUFFIX,gemini.google.com,PROXY
+  - DOMAIN-SUFFIX,aistudio.google.com,PROXY
+  - DOMAIN-SUFFIX,generativelanguage.googleapis.com,PROXY
+  - DOMAIN-SUFFIX,ai.google.dev,PROXY
+  - DOMAIN-SUFFIX,deepmind.google,PROXY
+  - DOMAIN-SUFFIX,bard.google.com,PROXY
+  - DOMAIN-SUFFIX,github.com,PROXY
+  - DOMAIN-SUFFIX,githubusercontent.com,PROXY
+
+  # --- 国内直连，其余默认代理 ---
+  - GEOSITE,cn,DIRECT
+  - GEOSITE,geolocation-!cn,PROXY
+  - GEOIP,CN,DIRECT,no-resolve
+  - MATCH,PROXY
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "*.ts.net"
+    - "+.cc98.org"
+    - "+.zjusec.com"
+  use-hosts: true
+  respect-rules: true
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  nameserver-policy:
+    # 浙大域名：优先校内 DNS；校外不可达时自动落到 DoH 兜底
+    "+.zju.edu.cn":
+      - 10.10.0.21
+      - 10.10.2.21
+      - https://doh.pub/dns-query
+      - https://dns.alidns.com/dns-query
+    # 国外域名：走加密 DoH（由代理转发）
+    "geosite:geolocation-!cn":
+      - https://1.1.1.1/dns-query
+      - https://8.8.8.8/dns-query

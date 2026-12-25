@@ -1,0 +1,4 @@
+# 本地配置与登录态，不要提交
+config.toml
+client_data.json
+*.log
