@@ -93,6 +93,9 @@ rules:
   - DOMAIN,anthropic.com.cdn.cloudflare.net,PROXY
   - DOMAIN,anthropic.auth0.com,PROXY
   - DOMAIN,anthropic-com.ghost.io,PROXY
+  # KYC 身份核验
+  - DOMAIN-SUFFIX,withpersona.com,PROXY
+  - DOMAIN-SUFFIX,frompersona.com,PROXY
   - DOMAIN-SUFFIX,sentry.io,PROXY
   - DOMAIN-SUFFIX,statsigapi.net,PROXY
   - DOMAIN,browser-intake-us5-datadoghq.com,PROXY
