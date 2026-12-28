@@ -30,7 +30,7 @@
 - **国内直连**：`GEOSITE,cn` 与 `GEOIP,CN` 走 `DIRECT`，不消耗节点流量。
 - **校园内网**：`zju.edu.cn` 域名走单独的 `ZJU` 组，默认 `DIRECT`；`rvpn.zju.edu.cn` 与 `zjuam.zju.edu.cn` 固定直连，避免 ZJUConnect 的隧道/登录流量被再次代理形成环路。
 - **DNS 分流**：
-  - `+.zju.edu.cn` 优先查询浙大校内 DNS（`10.10.0.21` / `10.10.2.21`），校外不可达时自动落到 DoH 兜底；
+  - `+.zju.edu.cn` 只查询浙大校内 DNS（`10.10.0.21` / `10.10.2.21`），避免 DoH 并发抢答返回公网 IP 导致校内访问失败；校外由 ZJU-Connect 的 SOCKS5 远端解析；
   - 国外域名通过 `geosite:geolocation-!cn` 走加密 DoH（`1.1.1.1` / `8.8.8.8`，经代理由远端解析）；
   - 使用 `fake-ip`，并让浙大域名也走 fake-ip，以便域名规则准确命中 `ZJU` 组。
 
@@ -65,5 +65,5 @@ curl.exe -s -x http://127.0.0.1:7890 https://myip.ipip.net
 ## 说明
 
 - 规则顺序：显式国外域名必须排在国内规则之前，否则会被 `geosite:cn` 或 `MATCH` 先捕获。
-- 若用户所在网络没有浙大校内 DNS，可把 `+.zju.edu.cn` 的两个 `10.10.x.x` 删去，只保留 DoH 兜底。
+- 若你所在网络没有浙大校内 DNS（例如校外直连），可把 `+.zju.edu.cn` 的两个 `10.10.x.x` 换成 DoH（`https://doh.pub/dns-query` / `https://dns.alidns.com/dns-query`），或者改用 ZJU-Connect。
 - 本仓库仅提供配置模板，请使用用户自己的账号密码；请在遵守当地法律法规与学校网络管理规定的前提下使用。

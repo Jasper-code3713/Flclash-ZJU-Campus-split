@@ -140,12 +140,11 @@ dns:
     - https://doh.pub/dns-query
     - https://dns.alidns.com/dns-query
   nameserver-policy:
-    # 浙大域名：优先校内 DNS；校外不可达时自动落到 DoH 兜底
+    # 浙大域名：只走校内 DNS（避免 DoH 并发抢答返回公网 IP 导致校内访问失败）
+    # 校外时把 ZJU 组切到 ZJU-Connect，由 SOCKS5 远端解析浙大域名
     "+.zju.edu.cn":
       - 10.10.0.21
       - 10.10.2.21
-      - https://doh.pub/dns-query
-      - https://dns.alidns.com/dns-query
     # 国外域名：走加密 DoH（由代理转发）
     "geosite:geolocation-!cn":
       - https://1.1.1.1/dns-query
